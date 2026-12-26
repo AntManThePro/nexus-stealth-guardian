@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NEXUS STEALTH GUARDIAN v0.2 — AntManThePro FIELD OPS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root { --neon-green: #00ff87; --cyan: #60efff; --pink: #ff0080; --yellow: #ffcc00; }
+  body { margin:0; background:#0a0a0a; color:var(--neon-green); font-family:'Courier New', monospace; overflow:hidden; }
+  canvas { position:absolute; top:0; left:0; z-index:1; }
+  .overlay { position:absolute; top:0; left:0; width:100%; height:100%; z-index:2; padding:20px; box-sizing:border-box; display:flex; flex-direction:column; }
+  .header { color:var(--pink); text-shadow:0 0 20px var(--yellow), 0 0 40px var(--cyan); font-size:2.8em; letter-spacing:6px; animation:pulse 2s infinite; }
+  @keyframes pulse { 50% { opacity:0.8; } }
+  .terminal { background:rgba(10,10,20,0.85); border:2px solid var(--cyan); padding:15px; margin:15px 0; height:45vh; overflow:auto; box-shadow:0 0 30px var(--neon-green); line-height:1.5; }
+  .account { padding:12px; margin:8px 0; border:2px solid var(--cyan); background:rgba(0,0,0,0.6); cursor:pointer; transition:0.4s; }
+  .account:hover { border-color:var(--pink); box-shadow:0 0 25px var(--yellow); transform:scale(1.03); }
+  button { background:transparent; border:2px solid var(--yellow); color:var(--yellow); padding:12px 24px; margin:8px; font-size:1.1em; cursor:pointer; transition:all 0.3s; }
+  button:hover { background:var(--yellow); color:#0a0a0a; box-shadow:0 0 20px var(--pink); }
+  .gallery { display:flex; flex-wrap:wrap; gap:15px; margin-top:20px; }
+  .visual { border:1px solid var(--cyan); padding:8px; width:180px; text-align:center; background:rgba(0,0,0,0.7); }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div class="overlay">
+  <div class="header">NEXUS STEALTH GUARDIAN v0.2 — DAILY_ANT ELITEBOOK OPS</div>
+  <div style="display:flex; gap:30px; flex-wrap:wrap;">
+    <div style="flex:1; min-width:280px;">
+      <h2 style="color:var(--cyan);">LOGIN VISUALS — BOOT STATE</h2>
+      <div class="account" onclick="selectAccount('Daily_Ant')">🔹 Daily_Ant [PRIMARY] — "Couldn't recognize you"</div>
+      <div class="account" onclick="selectAccount('Admin')">🔹 Admin [SECONDARY]</div>
+      <div class="account" onclick="selectAccount('Administrator')">🔹 Administrator [BUILT-IN RECOVERY]</div>
+    </div>
+    <div class="terminal" id="log">> SYSTEM ONLINE. FANS POST ACTIVE.</div>
+  </div>
+  <div style="display:flex; gap:15px;">
+    <button onclick="runDiagnostics()">RUN FULL DIAGNOSTICS</button>
+    <button onclick="captureFrame()">CAPTURE VISUAL FRAME</button>
+    <button onclick="exportReport()">EXPORT FIELD REPORT</button>
+  </div>
+  <div id="status" style="color:var(--yellow); margin:10px 0; font-size:1.2em;"></div>
+  <h2 style="color:var(--pink);">EXACT VISUAL REFERENCES (Live in Artifact)</h2>
+  <div class="gallery">
+    <div class="visual">🌊 Particle Fan Blast<br><small>Neon green/pink vertical exhaust</small></div>
+    <div class="visual">🔥 Header Pulse<br><small>Cyan/pink/yellow glow</small></div>
+    <div class="visual">🛡️ Account Cards<br><small>Cyan border → pink hover</small></div>
+    <div class="visual">📟 Terminal Stream<br><small>Real-time green logs</small></div>
+    <div class="visual">⚡ Button Glows<br><small>Yellow → pink shadow</small></div>
+  </div>
+</div>
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+let particles = [], sparks = [];
+class FanParticle {
+  constructor() {
+    this.x = Math.random() * canvas.width;
+    this.y = canvas.height + Math.random() * 100;
+    this.size = Math.random() * 5 + 2;
+    this.speed = Math.random() * 12 + 6;
+    this.hue = Math.random() > 0.5 ? 160 : 320;
+    this.life = 100;
+  }
+  update() { this.y -= this.speed; this.life--; }
+  draw() {
+    ctx.save();
+    ctx.globalAlpha = this.life/100;
+    ctx.fillStyle = `hsla(${this.hue}, 100%, 75%, 0.9)`;
+    ctx.fillRect(this.x, this.y, this.size, this.size * 4);
+    ctx.restore();
+  }
+}
+class Spark {
+  constructor(x,y) {
+    this.x = x; this.y = y;
+    this.vx = Math.random()*8 - 4;
+    this.vy = Math.random()*8 - 8;
+    this.life = 40;
+  }
+  update() { this.x += this.vx; this.y += this.vy; this.life--; this.vy += 0.2; }
+  draw() {
+    ctx.fillStyle = '#ffcc00';
+    ctx.globalAlpha = this.life/40;
+    ctx.fillRect(this.x, this.y, 3, 3);
+  }
+}
+function animate() {
+  ctx.fillStyle = 'rgba(10,10,10,0.12)';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  if (particles.length < 120) particles.push(new FanParticle());
+  particles.forEach((p,i) => { p.update(); p.draw(); if (p.life <= 0) particles.splice(i,1); });
+  sparks.forEach((s,i) => { s.update(); s.draw(); if (s.life <= 0) sparks.splice(i,1); });
+  requestAnimationFrame(animate);
+}
+animate();
+window.addEventListener('resize', () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+const logEl = document.getElementById('log');
+function logMsg(msg) {
+  logEl.innerHTML += `<span style="color:#60efff;">[${new Date().toLocaleTimeString()}] > ${msg}</span><br>`;
+  logEl.scrollTop = logEl.scrollHeight;
+}
+function selectAccount(acc) {
+  logMsg(`ACCOUNT SELECTED: ${acc}`);
+  if (acc === 'Daily_Ant') {
+    logMsg("FACE RECOGNITION FAILED — \"Couldn't recognize you.\"");
+    logMsg("RECOMMEND: Sign-in options → Password fallback or Safe Mode NGC reset.");
+  } else if (acc === 'Administrator') {
+    logMsg("BUILT-IN ADMIN — Recovery only. Disable post-fix for security.");
+  }
+  for (let i=0; i<25; i++) sparks.push(new Spark(canvas.width*0.3, canvas.height*0.4));
+}
+function runDiagnostics() {
+  logMsg("NEXUS DIAGNOSTICS INITIALIZING...");
+  setTimeout(() => logMsg("FANS: POST blast confirmed normal on EliteBook Ryzen."), 700);
+  setTimeout(() => logMsg("LOGIN: PIN cache issue — NGC folder target for Safe Mode."), 1400);
+  setTimeout(() => logMsg("SYSTEM STABLE. Visuals calibrated to hardware reality."), 2100);
+  document.getElementById('status').innerHTML = "✅ ALL VISUALS LOCKED. READY FOR STEALTH HUB INTEGRATION.";
+}
+function captureFrame() {
+  const link = document.createElement('a');
+  link.download = 'nexus-guardian-frame.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  logMsg("VISUAL FRAME CAPTURED — Portfolio ready.");
+}
+function exportReport() {
+  const report = `NEXUS STEALTH GUARDIAN REPORT v0.2
+AntManThePro — Buda, TX Field Ops
+Boot Visuals: Fans active during POST
+Login Fix: Daily_Ant primary + NGC reset
+Artifact deployed: ${new Date()}`;
+  const blob = new Blob([report], {type: 'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download='nexus-guardian-report.txt'; a.click();
+  logMsg("FULL REPORT + VISUALS EXPORTED.");
+}
+</script>
+</body>
+</html>

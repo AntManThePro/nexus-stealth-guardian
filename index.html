@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>NEX•US STEALTH GUARDIAN v1.1 — Daily_Ant EliteBook Ops</title>
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  --green:#00ff87; --cyan:#60efff; --pink:#ff0080; --yellow:#ffcc00;
+  --bg:#0a0a0a; --panel:rgba(8,10,18,.88); --line:rgba(96,239,255,.75);
+  --glow:1; --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--green);font-family:'Courier New',ui-monospace,monospace;min-height:100dvh;overflow-x:hidden}
+#canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:18px 16px calc(128px + env(safe-area-inset-bottom))}
+header{text-align:left;padding:10px 2px 4px}
+.eyebrow{color:var(--yellow);letter-spacing:3px;font-size:12px;font-weight:bold}
+h1{margin:6px 0 4px;color:var(--pink);font-size:clamp(30px,7vw,58px);line-height:1.02;letter-spacing:3px;
+  text-shadow:0 0 calc(18px*var(--glow)) var(--yellow),0 0 calc(38px*var(--glow)) var(--cyan);animation:pulse 2.4s infinite;cursor:pointer;user-select:none}
+@keyframes pulse{50%{opacity:.82}}
+.sub{color:var(--cyan);font-size:clamp(13px,3.4vw,17px);letter-spacing:1px}
+.verdict{margin:16px 0;padding:14px 16px;border:2px solid var(--yellow);background:rgba(0,0,0,.72);
+  box-shadow:0 0 calc(22px*var(--glow)) rgba(255,204,0,.45);border-radius:var(--radius);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.verdict b{color:var(--yellow);font-size:20px;letter-spacing:1px}
+.meter{flex:1 1 180px;height:14px;border:1px solid var(--cyan);background:#05070c;overflow:hidden;border-radius:99px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green),var(--yellow),var(--pink));transition:width .5s}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:18px}
+@media(min-width:980px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.card{min-width:0;background:var(--panel);border:2px solid var(--line);border-radius:var(--radius);padding:16px;
+  box-shadow:0 0 calc(24px*var(--glow)) rgba(0,255,135,.35);backdrop-filter:blur(3px)}
+.card h2{margin:0 0 12px;color:var(--cyan);font-size:19px;letter-spacing:1px}
+.card h2.pink{color:var(--pink)}
+label{display:block;color:var(--cyan);font-size:12px;letter-spacing:1px;margin:10px 0 4px}
+input,textarea,select{width:100%;background:#04060a;color:var(--green);border:1px solid var(--line);border-radius:9px;
+  padding:11px;font:inherit;font-size:15px}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.account{display:block;width:100%;text-align:left;padding:14px;margin:9px 0;border:2px solid var(--cyan);
+  background:rgba(0,0,0,.62);color:var(--green);cursor:pointer;transition:.3s;border-radius:11px;font:inherit}
+.account:hover,.account.sel{border-color:var(--pink);box-shadow:0 0 calc(24px*var(--glow)) var(--yellow);transform:scale(1.015)}
+.account b{color:#fff}.account small{display:block;color:var(--cyan);margin-top:3px}
+.terminal{background:rgba(5,8,16,.92);border:2px solid var(--cyan);padding:14px;height:330px;overflow:auto;
+  box-shadow:0 0 calc(28px*var(--glow)) rgba(0,255,135,.5);line-height:1.55;border-radius:11px;font-size:14px;color:var(--cyan);overflow-wrap:anywhere}
+.terminal .t{color:var(--yellow)} .terminal .ok{color:var(--green)} .terminal .bad{color:var(--pink)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+button.act{background:transparent;border:2px solid var(--yellow);color:var(--yellow);padding:12px 16px;
+  font:inherit;font-weight:bold;cursor:pointer;transition:.25s;border-radius:10px;min-height:48px}
+button.act:hover{background:var(--yellow);color:#0a0a0a;box-shadow:0 0 calc(20px*var(--glow)) var(--pink)}
+button.act.primary{background:var(--pink);border-color:var(--pink);color:#fff}
+.check{border:1px solid rgba(96,239,255,.45);border-radius:11px;padding:12px;margin:10px 0;background:rgba(0,0,0,.45)}
+.check b{color:#fff}.check p{margin:5px 0 10px;color:#bffcff;line-height:1.45;font-size:14px}
+.seg{display:flex;gap:7px;flex-wrap:wrap}
+.seg button{flex:1;min-height:42px;background:#04060a;color:var(--cyan);border:1px solid var(--cyan);border-radius:8px;font:inherit;font-weight:bold;cursor:pointer}
+.seg button.on-pass{background:var(--green);color:#02150a;border-color:var(--green)}
+.seg button.on-fail{background:var(--pink);color:#fff;border-color:var(--pink)}
+.seg button.on-na{background:var(--yellow);color:#171100;border-color:var(--yellow)}
+.step{display:flex;gap:12px;padding:12px 0;border-bottom:1px dashed rgba(96,239,255,.35)}
+.step:last-child{border-bottom:0}
+.num{flex:0 0 34px;height:34px;border:2px solid var(--yellow);color:var(--yellow);border-radius:50%;
+  display:grid;place-items:center;font-weight:bold;box-shadow:0 0 12px rgba(255,204,0,.5)}
+.step b{color:#fff}.step p{margin:4px 0;color:#d8feff;line-height:1.5;font-size:14px}
+code{color:var(--yellow);word-break:break-all}
+.warn{border-left:4px solid var(--pink);padding:10px 12px;background:rgba(255,0,128,.1);color:#ffd7ea;line-height:1.5;font-size:14px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px;margin-top:12px}
+.visual{border:1px solid var(--cyan);padding:14px;text-align:center;background:rgba(0,0,0,.72);border-radius:11px;color:#fff}
+.visual small{display:block;color:var(--cyan);margin-top:5px;line-height:1.4}
+.visual button{margin-top:10px;width:100%}
+.range{display:flex;align-items:center;gap:10px}.range output{color:var(--yellow);min-width:34px;text-align:right}
+input[type=range]{accent-color:var(--pink)}
+footer{margin-top:22px;color:#8adfe8;font-size:12px;line-height:1.6}
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(5,5,10,.94);border-top:2px solid var(--cyan);
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.sticky button{flex:1 1 0;min-width:0;padding:12px 6px;font-size:13px;line-height:1.25}
+.cmd{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid rgba(96,239,255,.45);border-radius:11px;padding:12px;margin:10px 0;background:rgba(0,0,0,.45);flex-wrap:wrap}
+.cmd div{min-width:min(260px,100%);flex:1}.cmd b{color:#fff}.cmd p{margin:4px 0;color:#bffcff;font-size:13px;line-height:1.45}
+.cmd code{display:block;margin-top:6px;font-size:12px}
+@media print{#canvas,.sticky,.btns{display:none!important}body{background:#fff;color:#000}.card,.verdict,.check,.cmd,.visual{background:#fff!important;box-shadow:none;border-color:#333;color:#000}.card h2,.card h2.pink,.sub,.eyebrow,label,.check b,.step b,.cmd b,.visual{color:#000!important}.step p,.check p,.cmd p,.visual small{color:#222!important}code{color:#000!important}input,textarea,select,.terminal,.account{background:#fff!important;color:#000!important;border-color:#666}.terminal,.terminal .t,.terminal .ok,.terminal .bad{color:#000!important}h1{color:#000;text-shadow:none}footer{color:#333}}
+@media(prefers-reduced-motion:reduce){h1{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas id="canvas" aria-hidden="true"></canvas>
+<div class="wrap">
+<header>
+  <div class="eyebrow">ANTMAN THE PRO · FIELD OPS · BUDA, TX</div>
+  <h1 id="title" title="Tap five times. You know you want to.">NEX•US STEALTH GUARDIAN</h1>
+  <div class="sub">v1.1 — DAILY_ANT ELITEBOOK BOOT RESCUE CONSOLE</div>
+</header>
+
+<section class="verdict" aria-live="polite">
+  <b id="verdict">◐ ASSESSMENT INCOMPLETE</b>
+  <div class="meter" aria-hidden="true"><i id="meterFill"></i></div>
+  <span id="verdictDetail">0 of 6 checks assessed. No canned “system stable” here — the verdict comes from your taps.</span>
+</section>
+
+<div class="grid">
+  <section class="card">
+    <h2>🛡️ MACHINE + LOGIN STATE</h2>
+    <label for="machine">Machine name</label>
+    <input id="machine" placeholder="e.g. Daily_Ant EliteBook" autocomplete="off">
+    <label for="model">Model / notes</label>
+    <input id="model" placeholder="e.g. HP EliteBook Ryzen — fans blast on POST" autocomplete="off">
+    <label for="location">Location</label>
+    <input id="location" placeholder="e.g. Buda, TX" autocomplete="off">
+    <h2 style="margin-top:20px">LOGIN VISUALS — BOOT STATE</h2>
+    <div id="accounts"></div>
+    <p class="warn"><b>Before any reset:</b> have the account password and, if the drive is encrypted, the BitLocker recovery key within reach. Safe Mode can ask for it. Never type either one into this page — it has no field for secrets, on purpose.</p>
+  </section>
+
+  <section class="card">
+    <h2>📟 TERMINAL STREAM</h2>
+    <div class="terminal" id="log" aria-live="polite"></div>
+    <div class="btns">
+      <button class="act primary" id="diagBtn">RUN GUIDED DIAGNOSTICS</button>
+      <button class="act" id="copyLogBtn">COPY LOG</button>
+      <button class="act" id="clearLogBtn">CLEAR LOG</button>
+    </div>
+    <label for="note">Field note (saved on this device only)</label>
+    <textarea id="note" rows="3" placeholder="What did the screen actually say? Quote it exact."></textarea>
+  </section>
+
+  <section class="card">
+    <h2 class="pink">⚡ SIX-CHECK BOOT ASSESSMENT</h2>
+    <div id="checks"></div>
+  </section>
+
+  <section class="card">
+    <h2 class="pink">🔥 RESCUE PATH — IN ORDER</h2>
+    <div id="steps"></div>
+  </section>
+</div>
+
+<section class="card" style="margin-top:18px">
+  <h2 class="pink">🧰 PRO ACTIONS — TECHNICIAN PACK</h2>
+  <div class="grid" style="margin-top:0">
+    <div>
+      <label for="ticket">Ticket / case #</label><input id="ticket" placeholder="e.g. INC-1042" autocomplete="off">
+      <label for="tech">Technician</label><input id="tech" placeholder="e.g. Anthony" autocomplete="off">
+      <label for="severity">Severity</label>
+      <select id="severity"><option value="">Not set</option><option>Low — user can work</option><option>Medium — workaround in use</option><option>High — user locked out</option><option>Critical — security exposure</option></select>
+    </div>
+    <div>
+      <label>Incident timer</label>
+      <div class="verdict" style="margin:0"><b id="timer">00:00:00</b><span id="timerState">Not started</span></div>
+      <div class="btns">
+        <button class="act" id="timerBtn">START TIMER</button>
+        <button class="act" id="timerResetBtn">RESET TIMER</button>
+        <button class="act" id="shareBtn">SHARE REPORT</button>
+        <button class="act" id="printBtn">PRINT / PDF</button>
+      </div>
+    </div>
+  </div>
+  <p class="warn" style="margin-top:14px"><b>Command pack:</b> tap COPY, paste only into an elevated Command Prompt / PowerShell on the affected Windows machine, and only at the step it belongs to. These commands never run from this page. Never paste a password, PIN, or BitLocker key into chat, email, or this app.</p>
+  <div id="commands"></div>
+</section>
+
+<section class="card" style="margin-top:18px">
+  <h2>🌊 VISUAL SYSTEM — LIVE CONTROLS</h2>
+  <div class="gallery">
+    <div class="visual">🌊 Particle Fan Blast<small>Neon green/pink vertical exhaust</small>
+      <label for="particles">Density</label><div class="range"><input type="range" id="particles" min="0" max="160" step="10"><output id="particlesOut"></output></div></div>
+    <div class="visual">🔥 Header Pulse<small>Cyan / pink / yellow glow</small>
+      <label for="glow">Glow</label><div class="range"><input type="range" id="glow" min="0" max="2" step="0.25"><output id="glowOut"></output></div></div>
+    <div class="visual">🛡️ Account Cards<small>Cyan border → pink selection + sparks</small>
+      <button class="act" id="sparkBtn">TEST SPARK BURST</button></div>
+    <div class="visual">📟 Terminal Stream<small>Timestamped, persisted, copyable</small>
+      <button class="act" id="stampBtn">STAMP TIME CHECK</button></div>
+    <div class="visual">⚡ Field Report<small>Real results. Text, JSON, or PNG card.</small>
+      <button class="act" id="reportBtn2">EXPORT REPORT</button></div>
+  </div>
+</section>
+
+<footer>
+  Stealth Guardian v1.1 · Everything you enter stays in this browser on this device (localStorage). No account, no upload, no secrets collected.
+  <br><small>Fine print, because every NEX•US app carries a little of its maker: tap the pink title five times and the Guardian does a fan-blast salute. The fans were never broken. They were applauding.</small>
+</footer>
+</div>
+
+<nav class="sticky" aria-label="Quick actions">
+  <button class="act primary" id="diagBtn2">RUN DIAGNOSTICS</button>
+  <button class="act" id="captureBtn">CAPTURE FRAME PNG</button>
+  <button class="act" id="reportBtn">EXPORT FIELD REPORT</button>
+</nav>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const KEY='nexusStealthGuardian_v1';
+const ACCOUNTS=[
+ {id:'Daily_Ant',tag:'PRIMARY',desc:'“Couldn’t recognize you” — face / PIN sign-in failing',
+  fix:'Try Sign-in options → Password first. If password works, reset Windows Hello face + PIN from Settings. If PIN stays broken, use the Safe Mode NGC path below.'},
+ {id:'Admin',tag:'SECONDARY',desc:'Alternate local account',
+  fix:'Use it only if it is yours and you know its password. A working secondary admin is the cleanest route to repair Daily_Ant Hello/PIN.'},
+ {id:'Administrator',tag:'BUILT-IN RECOVERY',desc:'Built-in account — recovery only',
+  fix:'Recovery only. If you enable it to get in, disable it again after the fix so it does not sit exposed on the login screen.'}
+];
+const CHECKS=[
+ {id:'fans',title:'Fan POST blast',body:'Fans roar at power-on, then settle as Windows loads. PASS = loud then calm. FAIL = max speed nonstop, grinding, or shutdown.'},
+ {id:'password',title:'Password fallback',body:'Sign-in options → Password. PASS = Daily_Ant desktop loads. FAIL = password rejected or option missing.'},
+ {id:'hello',title:'Face / PIN (Windows Hello)',body:'PASS = face or PIN signs in clean. FAIL = “Couldn’t recognize you,” PIN unavailable, or PIN loop.'},
+ {id:'ngc',title:'NGC PIN cache',body:'Only assess after the Safe Mode path. PASS = new PIN created and accepted after reboot. FAIL = same PIN error returns.'},
+ {id:'admin',title:'Built-in Administrator exposure',body:'PASS = Administrator hidden/disabled after recovery. FAIL = it sits visible on the login screen with no plan to disable it.'},
+ {id:'reboot',title:'Cold reboot proof',body:'Full shutdown, wait 30 seconds, power on. PASS = normal login, fans settle. FAIL = fault returns cold.'}
+];
+const STEPS=[
+ ['Password first','On the login screen choose Sign-in options → Password and sign in as Daily_Ant. If that works, you may not need Safe Mode at all: Settings → Accounts → Sign-in options → remove and re-add face recognition and PIN.'],
+ ['Shift + Restart','If password sign-in is unavailable: hold Shift, choose Power → Restart, keep holding Shift until the blue recovery menu appears.'],
+ ['Safe Mode','Troubleshoot → Advanced options → Startup Settings → Restart → press 4 (Safe Mode) or 5 (Safe Mode with Networking). Enter the BitLocker key only on that Windows screen if asked — never in this app.'],
+ ['Rename the NGC folder','Signed in with an admin account, open File Explorer to C:\\Windows\\ServiceProfiles\\LocalService\\AppData\\Local\\Microsoft\\ and rename NGC to NGC.old. Renaming, not deleting, keeps a way back.'],
+ ['Reboot and set a fresh PIN','Restart normally, sign in with the password, then Settings → Accounts → Sign-in options → PIN → set a new PIN. Re-enroll face recognition after the PIN works.'],
+ ['Close the door behind you','Disable the built-in Administrator if you enabled it, run the cold-reboot proof above, then export the field report from this page.']
+];
+let state={machine:'',model:'',location:'',account:'',note:'',ticket:'',tech:'',severity:'',timerStart:0,timerElapsed:0,checks:{},log:[],particles:110,glow:1};
+try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object')state={...state,...saved,checks:saved.checks||{},log:Array.isArray(saved.log)?saved.log:[]};}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function now(){return new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+function logMsg(msg,cls=''){state.log.push({t:now(),msg,cls});if(state.log.length>250)state.log=state.log.slice(-250);save();renderLog();}
+function renderLog(){
+  $('log').innerHTML=state.log.length?state.log.map(e=>`<div><span class="t">[${e.t}]</span> <span class="${e.cls}">&gt; ${escapeHtml(e.msg)}</span></div>`).join(''):'<div>&gt; SYSTEM ONLINE. Pick an account, run the six checks, earn the verdict.</div>';
+  $('log').scrollTop=$('log').scrollHeight;
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+/* Accounts */
+function renderAccounts(){
+  $('accounts').innerHTML='';
+  ACCOUNTS.forEach(a=>{
+    const b=document.createElement('button');b.className='account'+(state.account===a.id?' sel':'');
+    b.setAttribute('aria-pressed',state.account===a.id?'true':'false');
+    b.innerHTML=`🔹 <b>${a.id}</b> [${a.tag}]<small>${escapeHtml(a.desc)}</small>`;
+    b.onclick=()=>{state.account=a.id;save();renderAccounts();burst(innerWidth*.3,innerHeight*.35,28);
+      logMsg(`ACCOUNT SELECTED: ${a.id} [${a.tag}]`);logMsg(a.fix);updateVerdict();};
+    $('accounts').appendChild(b);
+  });
+}
+/* Checks */
+function renderChecks(){
+  $('checks').innerHTML='';
+  CHECKS.forEach(c=>{
+    const d=document.createElement('div');d.className='check';
+    d.innerHTML=`<b>${escapeHtml(c.title)}</b><p>${escapeHtml(c.body)}</p>`;
+    const seg=document.createElement('div');seg.className='seg';
+    [['pass','PASS'],['fail','FAIL'],['na','N/A']].forEach(([v,label])=>{
+      const b=document.createElement('button');b.textContent=label;
+      if(state.checks[c.id]===v)b.className='on-'+v;
+      b.setAttribute('aria-pressed',state.checks[c.id]===v?'true':'false');
+      b.onclick=()=>{state.checks[c.id]=state.checks[c.id]===v?'':v;save();renderChecks();updateVerdict();
+        if(state.checks[c.id])logMsg(`${c.title}: ${label}`,v==='pass'?'ok':v==='fail'?'bad':'');};
+      seg.appendChild(b);
+    });
+    d.appendChild(seg);$('checks').appendChild(d);
+  });
+}
+function verdictData(){
+  const vals=CHECKS.map(c=>state.checks[c.id]).filter(Boolean);
+  const pass=vals.filter(v=>v==='pass').length,fail=vals.filter(v=>v==='fail').length,na=vals.filter(v=>v==='na').length;
+  let title,detail;
+  if(vals.length<CHECKS.length){title='◐ ASSESSMENT INCOMPLETE';detail=`${vals.length} of ${CHECKS.length} checks assessed · ${pass} pass · ${fail} fail · ${na} n/a.`;}
+  else if(fail===0&&state.checks.reboot==='pass'&&state.checks.password==='pass'){title='✅ GUARDIAN CLEAR';detail=`All ${CHECKS.length} checks assessed, zero failures, password + cold-reboot proof passed — export the report.`;}
+  else if(fail===0){title='◐ NO FAILURES — PROOF INCOMPLETE';detail=`Zero failures, but ${na} check(s) marked N/A. GUARDIAN CLEAR requires password fallback and cold reboot assessed as PASS, not N/A.`;}
+  else if(state.checks.password==='fail'||state.checks.reboot==='fail'){title='🛑 RECOVERY PATH REQUIRED';detail=`${fail} failure(s), including a critical one. Work the rescue path in order; do not skip the password step.`;}
+  else{title='⚠️ FIXABLE FAULTS OPEN';detail=`${fail} failure(s) open, none critical. Clear them top-down, then re-run the cold reboot.`;}
+  return{title,detail,pass,fail,na,assessed:vals.length};
+}
+function updateVerdict(){const v=verdictData();$('verdict').textContent=v.title;$('verdictDetail').textContent=v.detail;
+  $('meterFill').style.width=Math.round(v.assessed/CHECKS.length*100)+'%';}
+/* Steps */
+$('steps').innerHTML=STEPS.map((s,i)=>`<div class="step"><div class="num">${i+1}</div><div><b>${escapeHtml(s[0])}</b><p>${escapeHtml(s[1]).replace(/C:\\\\Windows[^ ]*/g,m=>'<code>'+m+'</code>')}</p></div></div>`).join('');
+/* Fields */
+[['machine','machine'],['model','model'],['location','location'],['note','note'],['ticket','ticket'],['tech','tech'],['severity','severity']].forEach(([id,key])=>{
+  $(id).value=state[key]||'';$(id).addEventListener('input',e=>{state[key]=e.target.value;save();});
+});
+/* Diagnostics: guided, honest, based on entered state */
+let diagRunning=false;
+function runDiagnostics(){
+  if(diagRunning)return;diagRunning=true;burst(innerWidth*.5,innerHeight*.3,36);
+  const v=verdictData();
+  const lines=[
+    ['NEX•US DIAGNOSTICS INITIALIZING…',''],
+    [state.machine?`Machine: ${state.machine}${state.model?' — '+state.model:''}`:'Machine not named yet — add it up top so the report means something later.',''],
+    [state.account?`Account in focus: ${state.account}`:'No account selected — tap the account that matches the login screen.','bad'],
+    [`Checks assessed: ${v.assessed}/${CHECKS.length} · pass ${v.pass} · fail ${v.fail} · n/a ${v.na}`,''],
+    [v.title+' — '+v.detail,v.fail?'bad':'ok']
+  ];
+  lines.forEach((l,i)=>setTimeout(()=>{logMsg(l[0],l[1]);if(i===lines.length-1)diagRunning=false;},i*550));
+}
+$('diagBtn').onclick=runDiagnostics;$('diagBtn2').onclick=runDiagnostics;
+$('copyLogBtn').onclick=async()=>{const text=state.log.map(e=>`[${e.t}] > ${e.msg}`).join('\n');
+  try{await navigator.clipboard.writeText(text);logMsg('Log copied to clipboard.','ok');}catch(e){logMsg('Clipboard blocked by the browser — export the report instead.','bad');}};
+$('clearLogBtn').onclick=()=>{state.log=[];save();renderLog();logMsg('Log cleared by operator.');};
+$('stampBtn').onclick=()=>logMsg(`Time check: ${new Date().toLocaleString()} — terminal stream alive.`,'ok');
+$('sparkBtn').onclick=()=>{burst(innerWidth*.5,innerHeight*.45,60);logMsg('Spark burst test fired.');};
+/* Report */
+function reportText(){
+  const v=verdictData();
+  return ['NEX•US STEALTH GUARDIAN — FIELD REPORT v1.1','AntManThePro Field Ops',
+   `Exported: ${new Date().toLocaleString()}`,
+   `Machine: ${state.machine||'(not named)'}`,`Model/notes: ${state.model||'(none)'}`,
+   `Location: ${state.location||'(not set)'}`,`Account in focus: ${state.account||'(not selected)'}`,`Ticket: ${state.ticket||'(none)'} · Technician: ${state.tech||'(not set)'} · Severity: ${state.severity||'(not set)'}`,`Incident time: ${fmtElapsed(elapsedMs())}`,'',
+   `VERDICT: ${v.title}`,v.detail,'','SIX-CHECK ASSESSMENT:',
+   ...CHECKS.map(c=>`- ${c.title}: ${(state.checks[c.id]||'not assessed').toUpperCase()}`),'',
+   'FIELD NOTE:',state.note||'(none)','','TERMINAL LOG:',
+   ...(state.log.length?state.log.map(e=>`[${e.t}] > ${e.msg}`):['(empty)'])].join('\n');
+}
+function download(name,content,type){const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+function exportReport(){
+  download('nexus-stealth-guardian-report.txt',reportText(),'text/plain');
+  download('nexus-stealth-guardian-report.json',JSON.stringify({exported:new Date().toISOString(),state,verdict:verdictData()},null,2),'application/json');
+  logMsg('Field report exported — text + JSON, built from your actual checks.','ok');
+}
+$('reportBtn').onclick=exportReport;$('reportBtn2').onclick=exportReport;
+/* Capture: draws the WHOLE report card, not just particles */
+$('captureBtn').onclick=()=>{
+  const v=verdictData(),c=document.createElement('canvas');c.width=1080;c.height=1350;
+  const x=c.getContext('2d');x.fillStyle='#0a0a0a';x.fillRect(0,0,1080,1350);
+  for(let i=0;i<220;i++){x.fillStyle=Math.random()>.5?'rgba(0,255,135,.75)':'rgba(255,0,128,.75)';
+    x.fillRect(Math.random()*1080,Math.random()*1350,4,14);}
+  x.fillStyle='rgba(5,8,16,.93)';x.fillRect(56,56,968,1238);
+  x.strokeStyle='#60efff';x.lineWidth=5;x.strokeRect(56,56,968,1238);
+  x.textAlign='left';let y=150;
+  x.fillStyle='#ffcc00';x.font='bold 30px Courier New';x.fillText('ANTMAN THE PRO · FIELD OPS',96,y);y+=78;
+  x.fillStyle='#ff0080';x.font='bold 64px Courier New';x.fillText('STEALTH',96,y);y+=70;x.fillText('GUARDIAN v1.1',96,y);y+=64;
+  x.fillStyle='#60efff';x.font='30px Courier New';
+  const rows=[`Machine: ${state.machine||'(not named)'}`,`Account: ${state.account||'(not selected)'}`,
+    `Location: ${state.location||'(not set)'}`,`Exported: ${new Date().toLocaleString()}`];
+  rows.forEach(r=>{x.fillText(r.slice(0,44),96,y);y+=46;});y+=26;
+  x.fillStyle='#ffcc00';x.font='bold 40px Courier New';x.fillText(v.title.replace(/[^\x00-\x7F]/g,'').trim()||'VERDICT',96,y);y+=58;
+  x.font='30px Courier New';
+  CHECKS.forEach(ch=>{const s=(state.checks[ch.id]||'—').toUpperCase();
+    x.fillStyle=s==='PASS'?'#00ff87':s==='FAIL'?'#ff0080':'#ffcc00';
+    x.fillText(`${s.padEnd(5)} ${ch.title}`.slice(0,44),96,y);y+=48;});
+  y+=30;x.fillStyle='#60efff';x.font='26px Courier New';
+  x.fillText('The fans were never broken.',96,y);y+=38;x.fillText('They were applauding.',96,y);
+  const a=document.createElement('a');a.download='nexus-stealth-guardian-frame.png';a.href=c.toDataURL('image/png');a.click();
+  burst(innerWidth*.5,innerHeight*.4,50);logMsg('Visual frame captured — full report card PNG, not just particles.','ok');
+};
+/* Pro actions */
+const COMMANDS=[
+ ['Disable built-in Administrator','After recovery only — closes the exposed login. Elevated Command Prompt.','net user Administrator /active:no'],
+ ['Check BitLocker status','Status only. Never copy or share the recovery key itself. Elevated Command Prompt.','manage-bde -status C:'],
+ ['Recent failed sign-ins','Last 20 Security 4625 events, newest first. Elevated Command Prompt.','wevtutil qe Security /q:"*[System[(EventID=4625)]]" /c:20 /f:text /rd:true'],
+ ['System file repair','Run after sign-in is restored; can take a while. Elevated Command Prompt.','DISM /Online /Cleanup-Image /RestoreHealth && sfc /scannow'],
+ ['Battery / power report','EliteBook fan + power evidence; opens an HTML report path in output.','powercfg /batteryreport'],
+ ['Rename NGC folder (PowerShell)','Safe Mode rescue step only, signed in as admin. Renames with a timestamp — never deletes.','$p="C:\\Windows\\ServiceProfiles\\LocalService\\AppData\\Local\\Microsoft\\NGC"; Rename-Item $p ("NGC.old-"+(Get-Date -Format yyyyMMdd-HHmm))']
+];
+$('commands').innerHTML='';
+COMMANDS.forEach(([title,desc,cmd])=>{
+  const d=document.createElement('div');d.className='cmd';
+  d.innerHTML=`<div><b>${escapeHtml(title)}</b><p>${escapeHtml(desc)}</p><code>${escapeHtml(cmd)}</code></div>`;
+  const b=document.createElement('button');b.className='act';b.textContent='COPY COMMAND';
+  b.onclick=async()=>{try{await navigator.clipboard.writeText(cmd);logMsg('Copied command: '+title,'ok');b.textContent='COPIED ✓';setTimeout(()=>b.textContent='COPY COMMAND',1600);}
+    catch(e){logMsg('Clipboard blocked — long-press the command text to copy it manually.','bad');}};
+  d.appendChild(b);$('commands').appendChild(d);
+});
+function elapsedMs(){return state.timerElapsed+(state.timerStart?Date.now()-state.timerStart:0);}
+function fmtElapsed(ms){const s=Math.floor(ms/1000);return [s/3600,s/60%60,s%60].map(n=>String(Math.floor(n)).padStart(2,'0')).join(':');}
+function renderTimer(){$('timer').textContent=fmtElapsed(elapsedMs());
+  $('timerState').textContent=state.timerStart?'Running — downtime clock live':(state.timerElapsed?'Stopped':'Not started');
+  $('timerBtn').textContent=state.timerStart?'STOP TIMER':'START TIMER';}
+$('timerBtn').onclick=()=>{if(state.timerStart){state.timerElapsed=elapsedMs();state.timerStart=0;logMsg('Incident timer stopped at '+fmtElapsed(state.timerElapsed)+'.');}
+  else{state.timerStart=Date.now();logMsg('Incident timer started.','ok');}save();renderTimer();};
+setInterval(()=>{if(state.timerStart)renderTimer();},1000);renderTimer();
+$('timerResetBtn').onclick=()=>{state.timerStart=0;state.timerElapsed=0;save();renderTimer();logMsg('Incident timer reset for a new case.');};
+$('shareBtn').onclick=async()=>{const text=reportText();
+  if(navigator.share){try{await navigator.share({title:'Stealth Guardian Field Report',text});logMsg('Report handed to the share sheet.','ok');}catch(e){}}
+  else{try{await navigator.clipboard.writeText(text);logMsg('Share sheet unavailable — full report copied instead.','ok');}catch(e){logMsg('Copy blocked — use EXPORT FIELD REPORT.','bad');}}};
+$('printBtn').onclick=()=>{logMsg('Print / PDF view opened.');window.print();};
+/* Visual controls */
+function applyVisuals(){
+  document.documentElement.style.setProperty('--glow',state.glow);
+  $('particles').value=state.particles;$('particlesOut').textContent=state.particles;
+  $('glow').value=state.glow;$('glowOut').textContent=Number(state.glow).toFixed(2).replace(/0$/,'');
+}
+$('particles').oninput=e=>{state.particles=+e.target.value;save();applyVisuals();};
+$('glow').oninput=e=>{state.glow=+e.target.value;save();applyVisuals();};
+/* Easter egg */
+let taps=0,tapTimer=null;
+$('title').onclick=()=>{taps++;clearTimeout(tapTimer);tapTimer=setTimeout(()=>taps=0,1800);
+  if(taps>=5){taps=0;burst(innerWidth*.5,innerHeight*.25,140);
+    logMsg('🛡️ FAN-BLAST SALUTE. The Guardian approves, DoubleA.','ok');}};
+/* Particles + sparks */
+const canvas=$('canvas'),ctx=canvas.getContext('2d');let W,H,parts=[],sparks=[];
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}addEventListener('resize',resize);resize();
+function burst(x,y,n){if(reduced)return;for(let i=0;i<n;i++)sparks.push({x,y,vx:Math.random()*9-4.5,vy:Math.random()*9-8,life:42});}
+function tick(){
+  ctx.fillStyle='rgba(10,10,10,.14)';ctx.fillRect(0,0,W,H);
+  if(!reduced&&parts.length<state.particles)parts.push({x:Math.random()*W,y:H+20,s:Math.random()*4+2,v:Math.random()*6+3,h:Math.random()>.5?160:320,life:110});
+  parts=parts.filter(p=>{p.y-=p.v;p.life--;ctx.globalAlpha=Math.max(p.life/110,0);
+    ctx.fillStyle=`hsla(${p.h},100%,75%,.9)`;ctx.fillRect(p.x,p.y,p.s,p.s*4);return p.life>0&&p.y>-30;});
+  sparks=sparks.filter(s=>{s.x+=s.vx;s.y+=s.vy;s.vy+=.22;s.life--;ctx.globalAlpha=Math.max(s.life/42,0);
+    ctx.fillStyle='#ffcc00';ctx.fillRect(s.x,s.y,3,3);return s.life>0;});
+  ctx.globalAlpha=1;requestAnimationFrame(tick);
+}
+renderAccounts();renderChecks();renderLog();updateVerdict();applyVisuals();tick();
+if(!state.log.length)logMsg('SYSTEM ONLINE. FANS POST ACTIVE — assess, do not assume.');
+</script>
+</body>
+</html>

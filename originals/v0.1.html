@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NEXUS STEALTH GUARDIAN v0.1 — AntManThePro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body { margin:0; background:#0a0a0a; color:#00ff87; font-family:'Courier New', monospace; overflow:hidden; }
+  canvas { position:absolute; top:0; left:0; z-index:1; }
+  .overlay { position:absolute; top:0; left:0; width:100%; height:100%; z-index:2; display:flex; flex-direction:column; padding:20px; box-sizing:border-box; }
+  .header { color:#ff0080; text-shadow:0 0 10px #ffcc00; font-size:2.5em; letter-spacing:4px; }
+  .terminal { background:rgba(0,0,0,0.8); border:2px solid #60efff; padding:15px; margin:10px 0; height:40vh; overflow:auto; box-shadow:0 0 20px #00ff87; }
+  button { background:transparent; border:2px solid #ffcc00; color:#ffcc00; padding:10px 20px; margin:5px; cursor:pointer; transition:0.3s; }
+  button:hover { background:#ffcc00; color:#0a0a0a; box-shadow:0 0 15px #ff0080; }
+  .account { padding:10px; margin:5px; border:1px solid #60efff; cursor:pointer; }
+  .account:hover { background:rgba(96,239,255,0.2); }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div class="overlay">
+  <div class="header">NEXUS STEALTH GUARDIAN — DAILY_ANT FIELD OPS</div>
+  <div style="display:flex; gap:20px;">
+    <div style="flex:1;">
+      <h2 style="color:#60efff;">LOGIN SIM — CURRENT BOOT STATE</h2>
+      <div class="account" onclick="selectAccount('Daily_Ant')">Daily_Ant [MAIN] — PIN Issue</div>
+      <div class="account" onclick="selectAccount('Admin')">Admin [SECONDARY]</div>
+      <div class="account" onclick="selectAccount('Administrator')">Administrator [BUILT-IN — RECOVERY ONLY]</div>
+    </div>
+    <div class="terminal" id="log"></div>
+  </div>
+  <button onclick="runDiagnostics()">RUN FULL DIAGNOSTICS</button>
+  <button onclick="exportReport()">EXPORT FIELD REPORT</button>
+  <div id="status" style="margin-top:10px; color:#ffcc00;"></div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+let particles = [];
+class Particle {
+  constructor() {
+    this.x = Math.random() * canvas.width;
+    this.y = canvas.height;
+    this.size = Math.random() * 4 + 1;
+    this.speed = Math.random() * 8 + 4;
+    this.hue = Math.random() > 0.5 ? 160 : 300;
+  }
+  update() { this.y -= this.speed; if (this.y < 0) this.y = canvas.height; }
+  draw() { ctx.fillStyle = `hsla(${this.hue}, 100%, 70%, 0.8)`; ctx.fillRect(this.x, this.y, this.size, this.size*3); }
+}
+function animate() {
+  ctx.fillStyle = 'rgba(10,10,10,0.1)';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  if (particles.length < 80) particles.push(new Particle());
+  particles.forEach((p,i) => { p.update(); p.draw(); if (p.y < 0) particles.splice(i,1); });
+  requestAnimationFrame(animate);
+}
+animate();
+window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+let log = document.getElementById('log');
+function logMsg(msg) {
+  log.innerHTML += `<span style="color:#60efff;">> ${msg}</span><br>`;
+  log.scrollTop = log.scrollHeight;
+}
+function selectAccount(acc) {
+  logMsg(`SELECTED: ${acc}`);
+  if (acc === 'Daily_Ant') logMsg("PIN issue detected. Try password or NGC reset (Safe Mode).");
+  else if (acc === 'Administrator') logMsg("BUILT-IN — Use for recovery only. Disable after.");
+  logMsg("FANS: POST blast normal on EliteBook. Hard reset if persistent.");
+}
+function runDiagnostics() {
+  logMsg("INITIALIZING NEXUS SCAN...");
+  setTimeout(() => logMsg("FAN POST: Aggressive thermal check — expected on HP."), 600);
+  setTimeout(() => logMsg("ACCOUNTS: Built-in Administrator visible — safe to hide via netplwiz or regedit."), 1200);
+  setTimeout(() => logMsg("RECOMMEND: Shift+Restart → Safe Mode → NGC folder clean for PIN."), 1800);
+  document.getElementById('status').innerHTML = "✅ SYSTEM STABLE. DEPLOY TO STEALTH HUB NEXT.";
+}
+function exportReport() {
+  const report = "NEXUS STEALTH GUARDIAN REPORT\nAntManThePro Field Ops\nFans: POST normal\nAccounts: Use Daily_Ant primary\nFix: Safe Mode NGC reset";
+  const blob = new Blob([report], {type: 'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'nexus-boot-report.txt'; a.click();
+  logMsg("REPORT EXPORTED — READY FOR PORTFOLIO OR CREW DASHBOARD.");
+}
+</script>
+</body>
+</html>
